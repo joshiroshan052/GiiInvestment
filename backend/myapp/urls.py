@@ -11,6 +11,8 @@ router.register("faq", FaqView)
 router.register("blog", BlogView)
 router.register("contact", ContactView)
 router.register("hero-section", HeroSectionView)
+router.register("unique-section", UniqueSectionView)
+router.register("home-statistics", HomeStatisticsView)
 
 urlpatterns = [
     path('', include(router.urls)),

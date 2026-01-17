@@ -69,13 +69,14 @@ class ContactSerializer(serializers.ModelSerializer):
         model = Contact
         fields = ['id', 'name', 'email', 'phone', 'subject', 'message']
 
-    def validate_phone_number(self, value):
-        try:
-            parsed_number = phonenumbers.parse(value, None)
-            if not phonenumbers.is_valid_number(parsed_number):
-                raise serializers.ValidationError("Invalid phone number.")
-        except NumberParseException:
-            raise serializers.ValidationError("Invalid phone number format.")
+    def validate_phone(self, value):
+        if value:  # Only validate if phone is provided
+            try:
+                parsed_number = phonenumbers.parse(value, None)
+                if not phonenumbers.is_valid_number(parsed_number):
+                    raise serializers.ValidationError("Invalid phone number.")
+            except NumberParseException:
+                raise serializers.ValidationError("Invalid phone number format.")
         return value
 
     def validate_email(self, value):
@@ -103,3 +104,41 @@ class HeroSectionSerializer(serializers.ModelSerializer):
         if HeroSection.objects.filter(title=value).exclude(pk=instance.pk if instance else None).exists():
             raise serializers.ValidationError("A Hero Section with this title already exists.")
         return value
+
+class UniqueSectionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UniqueSection
+        fields = [
+            'id', 'title', 'sub_title', 'description', 'image_1', 'image_2'
+        ]
+
+    def validate_title(self, value):
+        instance = getattr(self, 'instance', None)
+        if UniqueSection.objects.filter(title=value).exclude(pk=instance.pk if instance else None).exists():
+            raise serializers.ValidationError("A Unique Section with this title already exists.")
+        return value
+
+    def validate_sub_title(self, value):
+        instance = getattr(self, 'instance', None)
+        if UniqueSection.objects.filter(sub_title=value).exclude(pk=instance.pk if instance else None).exists():
+            raise serializers.ValidationError("A Unique Section with this sub title already exists.")
+        return value
+
+class HomeStatisticsSerializer(serializers.ModelSerializer):
+    background_image = serializers.ImageField(required=False, allow_null=True, use_url=True)
+    
+    class Meta:
+        model = HomeStatistics
+        fields = [
+            'id', 'title', 'background_image', 'stats', 'features',
+            'created_at', 'updated_at'
+        ]
+        read_only_fields = ['created_at', 'updated_at']
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        if instance.background_image:
+            request = self.context.get('request')
+            if request:
+                representation['background_image'] = request.build_absolute_uri(instance.background_image.url)
+        return representation

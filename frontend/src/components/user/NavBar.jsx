@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import logo from "../../../public/logo.png";
 import { getNavigation } from "@/components/api/api";
+import { getSiteSettings } from "@/components/api/api";
 
 const Navbar = () => {
   const [showNavbar, setShowNavbar] = useState(true);
@@ -15,20 +16,59 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [navItems, setNavItems] = useState([]);
+  const [siteSettings, setSiteSettings] = useState({});
+  const [loading, setLoading] = useState(true);
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
   useEffect(() => {
-    const fetchNavItems = async () => {
+    const fetchData = async () => {
       try {
-        const data = await getNavigation();
-        setNavItems(data);
+        const [navData, settingsData] = await Promise.all([
+          getNavigation(),
+          getSiteSettings(),
+        ]);
+        setNavItems(navData);
+
+        // Convert settings array to object for easier lookup
+        const settingsObj = {};
+        settingsData.forEach((setting) => {
+          settingsObj[setting.key] = setting;
+        });
+        setSiteSettings(settingsObj);
       } catch (error) {
-        console.error("Failed to fetch navigation:", error);
+        console.error("Failed to fetch data:", error);
+      } finally {
+        setLoading(false);
       }
     };
-    fetchNavItems();
+    fetchData();
   }, []);
+
+  // Helper function to get setting value
+  const getSetting = (key, defaultValue = "") => {
+    if (loading) return defaultValue;
+    const setting = siteSettings[key];
+    if (!setting) return defaultValue;
+
+    switch (setting.type) {
+      case "text":
+        return setting.text || defaultValue;
+      case "description":
+        return setting.description || defaultValue;
+      case "url":
+        return setting.url || defaultValue;
+      default:
+        return defaultValue;
+    }
+  };
+
+  // Helper function to get navigation item text
+  const getNavItemText = (item) => {
+    // Create setting key based on slug (remove 'nav-' prefix)
+    const settingKey = `nav_${item.slug.replace("nav-", "")}_text`;
+    return getSetting(settingKey, item.name);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -80,7 +120,7 @@ const Navbar = () => {
                     href={href}
                     className={`${isActive ? "text-[#B8A559] font-medium" : ""}`}
                   >
-                    {item.name}
+                    {getNavItemText(item)}
                   </Link>
                 );
               })}
@@ -171,7 +211,7 @@ const Navbar = () => {
                     onClick={toggleMenu}
                     className={`${isActive ? "text-[#B8A559] font-bold" : ""}`}
                   >
-                    {item.name}
+                    {getNavItemText(item)}
                   </Link>
                 );
               })}

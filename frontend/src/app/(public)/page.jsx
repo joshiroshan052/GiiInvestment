@@ -5,6 +5,7 @@ import Owner from "@/components/user/sections/owner";
 import WhyInvesto from "@/components/user/sections/whyInvestement";
 import Head from "next/head";
 import React from "react";
+import ContactPage from "./contact/page";
 
 const HomePage = () => {
   return (

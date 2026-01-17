@@ -1,0 +1,38 @@
+@keyframes glowRight {
+    0%, 100% {
+      box-shadow: 5px 0 10px 0 #15803d;
+    }
+    50% {
+      box-shadow: 10px 0 20px 5px #15803d;
+    }
+  }
+  
+  .animate-glow-right {
+    animation: glowRight 3s ease-in-out infinite;
+  }
+
+  @keyframes glowLeft {
+    0%, 100% {
+      box-shadow: -5px 0 10px 0 #15803d;
+    }
+    50% {
+      box-shadow: -10px 0 20px 5px #15803d;
+    }
+  }
+  
+  .animate-glow-left {
+    animation: glowLeft 3s ease-in-out infinite;
+  }
+
+  @keyframes glowTop {
+    0%, 100% {
+      box-shadow: 0 -5px 10px 0 #15803d;
+    }
+    50% {
+      box-shadow: 0 -10px 20px 5px #15803d;
+    }
+  }
+  
+  .animate-glow-top {
+    animation: glowTop 3s ease-in-out infinite;
+  }

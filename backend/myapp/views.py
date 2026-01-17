@@ -53,12 +53,31 @@ class BlogView(ModelViewSet):
 class ContactView(ModelViewSet):
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
-    permission_classes = [IsAdminUser]
+
+    def get_permissions(self):
+        if self.action in ['create']:
+            # Allow anyone to create contacts
+            return [AllowAny()]
+        # Require admin for other actions (list, retrieve, update, delete)
+        return [IsAdminUser()]
     
 class HeroSectionView(ModelViewSet):
     queryset = HeroSection.objects.all()
     serializer_class = HeroSectionSerializer
     permission_classes = [ReadOnlyOrAdmin]
+    
+class UniqueSectionView(ModelViewSet):
+    queryset = UniqueSection.objects.all()
+    serializer_class = UniqueSectionSerializer
+    permission_classes = [ReadOnlyOrAdmin]
+    
+from rest_framework.parsers import MultiPartParser, FormParser
+
+class HomeStatisticsView(ModelViewSet):
+    queryset = HomeStatistics.objects.all()
+    serializer_class = HomeStatisticsSerializer
+    permission_classes = [ReadOnlyOrAdmin]
+    parser_classes = [MultiPartParser, FormParser]
     
 class PublicHeroSectionView(APIView):
     permission_classes = [AllowAny]
@@ -103,11 +122,13 @@ class DashboardStatsAPIView(APIView):
     
     def get(self, request):
         data = {
-            "site_settings": SiteSettings.objecs.count(),
-            "navigation": Navigation.objecs.count(),
-            "service_section": ServiceSection.objecs.count(),
-            "service": Service.objecs.count(),
-            "faq": Faq.objecs.count(),
-            "blog": Blog.objecs.count(),
-            "contact": Contact.objecs.count(),            "hero_section": HeroSection.objects.count(),        }
+            "site_settings": SiteSettings.objects.count(),
+            "navigation": Navigation.objects.count(),
+            "faq": Faq.objects.count(),
+            "blog": Blog.objects.count(),
+            "contact": Contact.objects.count(),
+            "hero_section": HeroSection.objects.count(),
+            "unique_section": UniqueSection.objects.count(),
+            "home_statistics": HomeStatistics.objects.count(),
+        }
         return Response(data)

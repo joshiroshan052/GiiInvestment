@@ -1,25 +1,108 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 
-// Icons (example – you can change)
-import { Users, Calendar, Layers, Building2 } from "lucide-react";
+// Icons - comprehensive mapping for dynamic backend data
+import {
+  Users,
+  Calendar,
+  Layers,
+  Building2,
+  TrendingUp,
+  DollarSign,
+  BarChart3,
+  PieChart,
+  Activity,
+  Target,
+  Award,
+  Star,
+  Heart,
+  Shield,
+  Zap,
+  Globe,
+  Home,
+  Briefcase,
+} from "lucide-react";
 
-// Local image
-import bgImage from "../../../../public/assets/statics.png";
+// API
+import { getHomeStatistics } from "@/components/api/api";
+
+const getIconComponent = (iconName) => {
+  const icons = {
+    Users: <Users size={42} />,
+    Calendar: <Calendar size={42} />,
+    Layers: <Layers size={42} />,
+    Building2: <Building2 size={42} />,
+    TrendingUp: <TrendingUp size={42} />,
+    DollarSign: <DollarSign size={42} />,
+    BarChart3: <BarChart3 size={42} />,
+    PieChart: <PieChart size={42} />,
+    Activity: <Activity size={42} />,
+    Target: <Target size={42} />,
+    Award: <Award size={42} />,
+    Star: <Star size={42} />,
+    Heart: <Heart size={42} />,
+    Shield: <Shield size={42} />,
+    Zap: <Zap size={42} />,
+    Globe: <Globe size={42} />,
+    Home: <Home size={42} />,
+    Briefcase: <Briefcase size={42} />,
+  };
+
+  return icons[iconName] || <Users size={42} />;
+};
 
 export default function HomeStatistics() {
   const sectionRef = useRef(null);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const bgY = "0%"; 
 
-  // Parallax scroll
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const result = await getHomeStatistics();
+        if (result && result.length > 0) {
+          setData(result[0]);
+        }
+      } catch (err) {
+        console.error("Error fetching home statistics:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "-8%"]);
+    fetchData();
+  }, []);
+
+  // Show loading state
+  if (loading) {
+    return (
+      <section className="relative py-20 lg:py-28 3xl:py-32 overflow-hidden bg-black">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-white text-lg">Loading...</div>
+        </div>
+      </section>
+    );
+  }
+
+  // Show error state
+  if (error || !data) {
+    return (
+      <section className="relative py-20 lg:py-28 3xl:py-32 overflow-hidden bg-black">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-white text-lg">
+            {error ? `Error: ${error}` : "No data available"}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -29,7 +112,7 @@ export default function HomeStatistics() {
       {/* ================= Background ================= */}
       <motion.div style={{ y: bgY }} className="absolute inset-0 scale-110">
         <Image
-          src={bgImage}
+          src={data.background_image}
           alt="Statistics background"
           fill
           priority
@@ -48,38 +131,25 @@ export default function HomeStatistics() {
           transition={{ duration: 0.7 }}
           className="text-center font-bold text-3xl lg:text-5xl 3xl:text-6xl mb-20"
         >
-          Key Statistics at a Glance
+          {data.title}
         </motion.h2>
 
         {/* ================= Stats ================= */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-10 mb-20">
-          <Stat
-            icon={<Users size={42} />}
-            value={250}
-            suffix="+"
-            label="Loyal Investors"
-          />
-          <Stat
-            icon={<Calendar size={42} />}
-            value={47}
-            label="Years of Legacy"
-          />
-          <Stat icon={<Layers size={42} />} value={7} label="Ventures" />
-          <Stat
-            icon={<Building2 size={42} />}
-            value={122}
-            suffix="M+"
-            label="Property Projects"
-          />
+          {data.stats.map((stat, index) => (
+            <Stat
+              key={index}
+              icon={getIconComponent(stat.icon)}
+              value={stat.value}
+              suffix={stat.suffix}
+              label={stat.label}
+            />
+          ))}
         </div>
 
         {/* ================= Features ================= */}
         <div className="flex justify-center gap-8 lg:gap-20 text-sm lg:text-xl font-semibold">
-          {[
-            "Competitive Returns",
-            "Asset Backed",
-            "Diversified Investments",
-          ].map((item, i) => (
+          {data.features.map((item, i) => (
             <motion.p
               key={i}
               initial={{ opacity: 0, y: 15 }}

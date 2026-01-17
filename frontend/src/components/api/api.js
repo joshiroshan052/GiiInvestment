@@ -14,7 +14,7 @@ export const createSiteSettings = async (data) => {
   try {
     const response = await api.post("site-settings/", data, {
       headers: {
-        "Content-Type": "multipart/form-data",
+        "Content-Type": undefined,
       },
     });
     return response.data;
@@ -27,7 +27,7 @@ export const createSiteSettings = async (data) => {
 export const updateSiteSettings = async (id, data) => {
   try {
     const response = await api.patch(`site-settings/${id}/`, data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -69,7 +69,7 @@ export const createNavigation = async (data) => {
 export const updateNavigation = async (id, data) => {
   try {
     const response = await api.patch(`navigation/${id}/`, data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -121,7 +121,7 @@ export const getSection = async () => {
 export const createSection = async (data) => {
   try {
     const response = await api.post("service/", data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -163,7 +163,7 @@ export const getFAQ = async () => {
 export const createFAQ = async (data) => {
   try {
     const response = await api.post("faq/", data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -205,7 +205,7 @@ export const getBlog = async () => {
 export const createBlog = async (data) => {
   try {
     const response = await api.post("blog/", data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -247,7 +247,7 @@ export const getHeroSection = async () => {
 export const createHeroSection = async (data) => {
   try {
     const response = await api.post("hero-section/", data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -259,7 +259,7 @@ export const createHeroSection = async (data) => {
 export const updateHeroSection = async (id, data) => {
   try {
     const response = await api.patch(`hero-section/${id}/`, data, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { "Content-Type": undefined },
     });
     return response.data;
   } catch (error) {
@@ -274,6 +274,139 @@ export const deleteHeroSection = async (id) => {
     return response.data;
   } catch (error) {
     console.error("Couldn't delete hero section:", error);
+    throw error;
+  }
+};
+
+export const getUniqueSection = async () => {
+  try {
+    const response = await api.get("unique-section/");
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't fetch unique section:", error);
+    throw error;
+  }
+};
+
+export const createUniqueSection = async (data) => {
+  try {
+    const response = await api.post("unique-section/", data, {
+      headers: { "Content-Type": undefined },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't create unique section:", error);
+    throw error;
+  }
+};
+
+export const updateUniqueSection = async (id, data) => {
+  try {
+    const response = await api.patch(`unique-section/${id}/`, data, {
+      headers: { "Content-Type": undefined },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't update unique section:", error);
+    throw error;
+  }
+};
+
+export const deleteUniqueSection = async (id) => {
+  try {
+    const response = await api.delete(`unique-section/${id}/`);
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't delete unique section:", error);
+    throw error;
+  }
+};
+
+export const getHomeStatistics = async () => {
+  try {
+    const response = await api.get("home-statistics/");
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't fetch home statistics:", error);
+    throw error;
+  }
+};
+
+export const createHomeStatistics = async (data) => {
+  try {
+    const response = await api.post("home-statistics/", data, {
+      headers: {
+        "Content-Type": undefined,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't create home statistics:", error);
+    throw error;
+  }
+};
+
+export const updateHomeStatistics = async (id, data) => {
+  try {
+    const response = await api.patch(`home-statistics/${id}/`, data, {
+      headers: {
+        "Content-Type": undefined,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't update home statistics:", error);
+    throw error;
+  }
+};
+
+export const deleteHomeStatistics = async (id) => {
+  try {
+    const response = await api.delete(`home-statistics/${id}/`);
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't delete home statistics:", error);
+    throw error;
+  }
+};
+
+// Contact API functions
+export const getContacts = async () => {
+  try {
+    const response = await api.get("contact/");
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't fetch contacts:", error);
+    throw error;
+  }
+};
+
+export const createContact = async (data) => {
+  try {
+    const response = await api.post("contact/", data);
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't create contact:", error);
+    throw error;
+  }
+};
+
+export const updateContact = async (id, data) => {
+  try {
+    const response = await api.patch(`contact/${id}/`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't update contact:", error);
+    throw error;
+  }
+};
+
+export const deleteContact = async (id) => {
+  try {
+    const response = await api.delete(`contact/${id}/`);
+    return response.data;
+  } catch (error) {
+    console.error("Couldn't delete contact:", error);
     throw error;
   }
 };

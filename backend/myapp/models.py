@@ -59,7 +59,23 @@ class Navigation(models.Model):
     def __str__(self):
         return self.name
     
-# class Unique
+class UniqueSection(models.Model):
+    title = models.TextField(unique=True, null=True, blank=True)
+    sub_title = models.TextField(unique=True, null=True, blank=True)
+    description = models.TextField(null=True, blank=True)
+    image_1 = models.ImageField(upload_to='uniqueSection/', null=True, blank=True)
+    image_2 = models.ImageField(upload_to='uniqueSection/', null=True, blank=True)
+    
+class HomeStatistics(models.Model):
+    title = models.CharField(max_length=255, default="Key Statistics at a Glance")
+    background_image = models.ImageField(upload_to='homeStatistics/', null=True, blank=True)
+    stats = models.JSONField(default=list, help_text="List of statistics with icon, value, suffix, label")
+    features = models.JSONField(default=list, help_text="List of feature strings")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return self.title
     
 class Faq(models.Model):
     question = models.TextField(unique=True, null=True, blank=True)
